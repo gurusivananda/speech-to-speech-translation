@@ -1,0 +1,29 @@
+version: "3.9"
+
+services:
+  translation-api:
+    build: .
+    ports:
+      - "8000:8000"
+    volumes:
+      - ./models:/app/models     # Persist downloaded models
+      - ./output:/app/output     # Persist audio output files
+      - ./config:/app/config     # Mount config for easy editing
+    environment:
+      - PYTHONUNBUFFERED=1
+      - ASR__WHISPER_DEVICE=cpu
+      # Override with GPU: ASR__WHISPER_DEVICE=cuda
+    # Uncomment for GPU support:
+    # deploy:
+    #   resources:
+    #     reservations:
+    #       devices:
+    #         - driver: nvidia
+    #           count: 1
+    #           capabilities: [gpu]
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8000/api/status"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
